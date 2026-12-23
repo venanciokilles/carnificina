@@ -17,6 +17,16 @@ Uma escopeta de dois canos serrados, um subsolo abandonado e gente que reage com
 > [!WARNING]
 > O jogo tem **violência extrema, sangue e desmembramento**, tudo fictício. Não é indicado para menores de 18 anos. As imagens mais fortes desta página ficam escondidas até você clicar.
 
+## Trailer
+
+<div align="center">
+
+<a href="docs/trailer.mp4"><img src="docs/imagens/trailer.webp" alt="Prévia do trailer: a escopeta, o mascarado e o título do jogo" width="100%"></a>
+
+**[▶ Assistir ao trailer](docs/trailer.mp4)** (55 s, com som, **contém gore**) · [baixar em 1080p a 60 quadros](../../releases/download/trailer/Carnificina-Trailer.mp4) (84 MB)
+
+</div>
+
 ## O jogo
 
 <table>
@@ -118,5 +128,5 @@ O cenário, a arma e as texturas são gerados por código quando o jogo abre. Os
 
 - Código criado em conversa com o [Claude Code](https://claude.com/claude-code), como teste do que o modelo consegue fazer
 - Cabeças baseadas no pacote [Human Base Meshes](https://www.blender.org/download/demo-files/) do Blender (CC0)
-- Vozes e efeitos sonoros gerados com o [ElevenLabs](https://elevenlabs.io). Os personagens são fictícios
+- Vozes, efeitos sonoros e a música do trailer gerados com o [ElevenLabs](https://elevenlabs.io). Os personagens são fictícios
 - [SDL3](https://libsdl.org) (licença zlib), distribuída em `SDL3.dll`
