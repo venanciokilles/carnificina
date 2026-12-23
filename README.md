@@ -106,6 +106,8 @@ make -j
 - Processador com **AVX2** no Windows. No Linux, o jogo é compilado para o seu processador
 - Medido numa **RX 7600 em 1080p com ray tracing:** cerca de 110 FPS em combate
 
+**A placa travou ou o driver reiniciou no Windows?** Atualize o driver e tente o atalho `Abrir sem ray tracing.bat`. Quando a placa para de responder, o jogo tenta salvar um `erro-video.txt` na própria pasta, com a etapa em que ela parou. Mande esse arquivo numa [issue](../../issues).
+
 Ficou lento? Use `--sem-rt` para desligar o ray tracing. `./carnificina --ajuda` lista todas as opções.
 
 ## Como funciona

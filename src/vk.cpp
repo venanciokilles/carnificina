@@ -9,7 +9,8 @@
 #include <cstdlib>
 #include <map>
 
-#define VK(x) do { VkResult r_ = (x); if (r_ < 0) { falha("Vulkan: erro %d em %s:%d  %s\n", r_, __FILE__, __LINE__, #x); exit(1); } } while (0)
+[[noreturn]] static void erroVk(VkResult r, int linha, const char* chamada);
+#define VK(x) do { VkResult r_ = (x); if (r_ < 0) erroVk(r_, __LINE__, #x); } while (0)
 static const uint32_t s_gen[] = {
 #include "../build/spv/gen.comp.inc"
 };
@@ -255,8 +256,19 @@ void mkSwap() {
     scSem.resize(n);
     for (auto& s : scSem) { VkSemaphoreCreateInfo si{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO}; VK(vkCreateSemaphore(dev, &si, 0, &s)); }
 }
+// marcas que a propria placa grava ao terminar cada etapa (VK_AMD_buffer_marker): se ela travar, sabemos onde
+PFN_vkCmdWriteBufferMarkerAMD fMarca = nullptr; Buf marcas; std::vector<const char*> etapa[FIF]; int cenaN[7] = {};
 } // namespace
-
+[[noreturn]] static void erroVk(VkResult r, int linha, const char* chamada) {
+    static bool ja = false; if (ja) exit(1); ja = true; std::string s; char b[512]; auto L = [&](auto... a) { snprintf(b, sizeof b, a...); s += b; };
+    L("Carnificina - erro de video\nerro Vulkan %d na linha %d: %s\n", (int)r, linha, chamada);
+    if (pd) { VkPhysicalDeviceDriverProperties dr{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES}; VkPhysicalDeviceProperties2 p{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2, &dr}; vkGetPhysicalDeviceProperties2(pd, &p); L("placa: %s\ndriver: %s %s\n", p.properties.deviceName, dr.driverName, dr.driverInfo); }
+    L("ray tracing: %s\ncena: %d pecas, %d pessoas, %d gotas, %d manchas, %d particulas, %d luzes, quadro %d\n", tlas ? "sim" : "nao", cenaN[0], cenaN[1], cenaN[2], cenaN[3], cenaN[4], cenaN[5], cenaN[6]);
+    if (!marcas.p) L("etapa: este driver nao informa\n");
+    else for (int f = 0; f < FIF; f++) { uint32_t n = ((volatile uint32_t*)marcas.p)[f * 16]; if (n < etapa[f].size()) L("etapa: parou em \"%s\" (%u de %zu prontas, fila %d)\n", etapa[f][n], n, etapa[f].size(), f); else if (etapa[f].size()) L("etapa: fila %d terminou\n", f); }
+    const char* base = SDL_GetBasePath(); std::string arq = std::string(base ? base : "") + "erro-video.txt"; FILE* f = semJanela ? nullptr : fopen(arq.c_str(), "w"); if (f) { fwrite(s.data(), 1, s.size(), f); fclose(f); s += "\nIsto foi salvo em erro-video.txt, na pasta do jogo."; }
+    falha("%s\n", s.c_str()); exit(1);
+}
 static int interno(int n, float e) { return std::max(2, (int)std::lround(n * e) & ~1); }
 bool Renderer::init(SDL_Window* w_, int w, int h, bool vs, bool noRT, bool validate, int gpu) {
     win = w_; vsync_ = vs; W = w; H = h; RW = interno(W, escala); RH = interno(H, escala);
@@ -289,6 +301,7 @@ bool Renderer::init(SDL_Window* w_, int w, int h, bool vs, bool noRT, bool valid
     std::vector<const char*> de; if (win) de.push_back("VK_KHR_swapchain");
     rt = !noRT && has("VK_KHR_ray_query") && has("VK_KHR_acceleration_structure");
     if (rt) for (auto e : {"VK_KHR_ray_query", "VK_KHR_acceleration_structure", "VK_KHR_deferred_host_operations"}) de.push_back(e);
+    bool temMarca = has(VK_AMD_BUFFER_MARKER_EXTENSION_NAME); if (temMarca) de.push_back(VK_AMD_BUFFER_MARKER_EXTENSION_NAME);
     VkPhysicalDeviceRayQueryFeaturesKHR rq{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_RAY_QUERY_FEATURES_KHR}; rq.rayQuery = 1;
     VkPhysicalDeviceAccelerationStructureFeaturesKHR as{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ACCELERATION_STRUCTURE_FEATURES_KHR, &rq}; as.accelerationStructure = 1;
     VkPhysicalDeviceVulkan13Features v13{VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES}; v13.dynamicRendering = v13.synchronization2 = v13.maintenance4 = 1; v13.shaderDemoteToHelperInvocation = 1; if (rt) v13.pNext = &as;
@@ -302,6 +315,7 @@ bool Renderer::init(SDL_Window* w_, int w, int h, bool vs, bool noRT, bool valid
 #define GP(v, n) v = (decltype(v))vkGetDeviceProcAddr(dev, #n)
         GP(fCreateAS, vkCreateAccelerationStructureKHR); GP(fSizes, vkGetAccelerationStructureBuildSizesKHR); GP(fBuild, vkCmdBuildAccelerationStructuresKHR); GP(fAddr, vkGetAccelerationStructureDeviceAddressKHR);
     }
+    if (temMarca) { fMarca = (PFN_vkCmdWriteBufferMarkerAMD)vkGetDeviceProcAddr(dev, "vkCmdWriteBufferMarkerAMD"); marcas = mkBuf(256, VK_BUFFER_USAGE_TRANSFER_DST_BIT, true); memset(marcas.p, 0, 256); }
     VkCommandPoolCreateInfo pi{VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO, 0, VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT, qf}; VK(vkCreateCommandPool(dev, &pi, 0, &pool));
     VkCommandBufferAllocateInfo ca{VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO, 0, pool, VK_COMMAND_BUFFER_LEVEL_PRIMARY, FIF}; VK(vkAllocateCommandBuffers(dev, &ca, cbs));
     for (int i = 0; i < FIF; i++) {
@@ -427,7 +441,7 @@ void Renderer::frame(Scene& s, const char* shot) {
         }
     }
     uint32_t si = 0; bool pres = sc != 0;
-    if (pres) { VkResult r = vkAcquireNextImageKHR(dev, sc, ~0ull, acq[fi], 0, &si); if (r == VK_ERROR_OUT_OF_DATE_KHR) { vkDeviceWaitIdle(dev); mkSwap(); return; } }
+    if (pres) { VkResult r = vkAcquireNextImageKHR(dev, sc, ~0ull, acq[fi], 0, &si); if (r == VK_ERROR_OUT_OF_DATE_KHR) { vkDeviceWaitIdle(dev); mkSwap(); return; } if (r < 0) erroVk(r, __LINE__, "vkAcquireNextImageKHR"); }
     vkResetFences(dev, 1, &fen[fi]);
 
     // ---- dados do quadro
@@ -449,7 +463,9 @@ void Renderer::frame(Scene& s, const char* shot) {
 
     VkCommandBufferBeginInfo bi{VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO, 0, VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT}; vkResetCommandBuffer(c, 0); vkBeginCommandBuffer(c, &bi);
     vkResetQueryPool(dev, qp[fi], 0, MAXQ); qn[fi].clear();
-    auto stamp = [&](const char* n) { vkCmdWriteTimestamp2(c, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT, qp[fi], qn[fi].size()); qn[fi].push_back(n); };
+    etapa[fi].clear(); if (marcas.p) ((volatile uint32_t*)marcas.p)[fi * 16] = 0; int cn[7] = {(int)all.size(), (int)s.chars.size(), (int)s.drops.size(), (int)s.decals.size(), (int)s.parts.size(), nl, (int)frameNo}; std::copy(cn, cn + 7, cenaN);
+    auto marca = [&](const char* n) { etapa[fi].push_back(n); if (fMarca) fMarca(c, VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT, marcas.b, fi * 64, (uint32_t)etapa[fi].size()); };
+    auto stamp = [&](const char* n) { if (*n) marca(n); vkCmdWriteTimestamp2(c, VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT, qp[fi], qn[fi].size()); qn[fi].push_back(n); };
     auto pushc = [&](uint64_t a, int x = 0, int y = 0, V4 p = {}) { pc.a = a; pc.p = p; pc.i[0] = x; pc.i[1] = y; vkCmdPushConstants(c, pl, VK_SHADER_STAGE_ALL, 0, sizeof pc, &pc); };
     auto begin = [&](std::vector<VkImageView> col, VkImageView dep, int w, int h, bool clear, float cd = 0, bool mantemZ = false) {
         std::vector<VkRenderingAttachmentInfo> a(col.size()); for (size_t k = 0; k < col.size(); k++) { a[k] = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO}; a[k].imageView = col[k]; a[k].imageLayout = GEN; a[k].loadOp = clear ? VK_ATTACHMENT_LOAD_OP_CLEAR : VK_ATTACHMENT_LOAD_OP_LOAD; a[k].storeOp = VK_ATTACHMENT_STORE_OP_STORE; }
@@ -491,12 +507,12 @@ void Renderer::frame(Scene& s, const char* shot) {
     std::vector<std::pair<float, int>> fila; for (size_t k = 0; k < s.chars.size(); k++) { V3 d = chp(s.chars[k]) - s.eye; if (!outCone(d, -s.cam.c[2], coneCos)) fila.push_back({len(d), (int)k}); } std::sort(fila.begin(), fila.end()); // do mais perto para o mais longe
     for (auto [dist, k] : fila) { auto& r = hr[(int)s.chars[k].info.z][dist > 8 ? 1 : dist > 2.6f ? 2 : 0]; vkCmdDrawIndexed(c, r.count, 1, r.first, r.base, k); }
     stamp("PESSOAS"); bind(pMesh); cenario();
-    if (!s.drops.empty()) { bind(pDrop); pushc(aD); vkCmdDraw(c, 6, s.drops.size(), 0, 0); }
+    if (!s.drops.empty()) { bind(pDrop); pushc(aD); vkCmdDraw(c, 6, s.drops.size(), 0, 0); marca("GOTAS"); }
     end(); stamp("CENARIO");
     begin({T[T_ALB].v, T[T_NRM].v, T[T_MAT].v}, 0, W, H, false); if (!s.decals.empty()) { bind(pDecal); pushc(aK); vkCmdDraw(c, 36, s.decals.size(), 0, 0); } end(); stamp("DECALQUES");
     // oclusão, neblina e raios não dependem um do outro: a placa faz os três ao mesmo tempo
-    fsq(pAO, T_AO, 0, 0, {}, false, false); fsq(pVol, T_VOL, 0, 0, {}, false, false); int gc = T_GH0 + frameNo % 2, gp = T_GH0 + (frameNo + 1) % 2;
-    if (rt) { begin({T[gc].v, T[T_GN].v}, 0, T[gc].w, T[gc].h, false); bind(pGI); pushc(0, gp, 0, {cut ? 1.f : 0.f}); vkCmdDraw(c, 3, 1, 0, 0); end(false); }
+    fsq(pAO, T_AO, 0, 0, {}, false, false); marca("OCLUSAO"); fsq(pVol, T_VOL, 0, 0, {}, false, false); marca("NEBLINA"); int gc = T_GH0 + frameNo % 2, gp = T_GH0 + (frameNo + 1) % 2;
+    if (rt) { begin({T[gc].v, T[T_GN].v}, 0, T[gc].w, T[gc].h, false); bind(pGI); pushc(0, gp, 0, {cut ? 1.f : 0.f}); vkCmdDraw(c, 3, 1, 0, 0); end(false); marca("RAIOS"); }
     int cur = T_HIST + frameNo % 2, prv = T_HIST + (frameNo + 1) % 2; fsq(pRefl, T_RFL, prv, 0, {}, false, false);
     bar(c); stamp(rt ? "RAIOS E REFLEXO" : "NEBLINA E AO");
     if (rt) { fsq(pGB, T_GI, gc, 1); fsq(pGB, T_GB, T_GI, 2); fsq(pGB, T_GI, T_GB, 4); stamp("LUZ REBATIDA"); }
@@ -530,7 +546,7 @@ void Renderer::frame(Scene& s, const char* shot) {
         if (f) { fprintf(f, "P6\n%d %d\n255\n", OW, OH); std::vector<uint8_t> o(OW * OH * 3); for (int k = 0; k < OW * OH; k++) for (int j = 0; j < 3; j++) o[k * 3 + j] = readback.p[k * 4 + j]; fwrite(o.data(), 1, o.size(), f); fclose(f); }
     }
     frameNo++;
-    if (pres) { VkPresentInfoKHR pi{VK_STRUCTURE_TYPE_PRESENT_INFO_KHR}; pi.waitSemaphoreCount = 1; pi.pWaitSemaphores = &scSem[si]; pi.swapchainCount = 1; pi.pSwapchains = &sc; pi.pImageIndices = &si; VkResult r = vkQueuePresentKHR(q, &pi); if (r == VK_ERROR_OUT_OF_DATE_KHR) { vkDeviceWaitIdle(dev); mkSwap(); } }
+    if (pres) { VkPresentInfoKHR pi{VK_STRUCTURE_TYPE_PRESENT_INFO_KHR}; pi.waitSemaphoreCount = 1; pi.pWaitSemaphores = &scSem[si]; pi.swapchainCount = 1; pi.pSwapchains = &sc; pi.pImageIndices = &si; VkResult r = vkQueuePresentKHR(q, &pi); if (r == VK_ERROR_OUT_OF_DATE_KHR) { vkDeviceWaitIdle(dev); mkSwap(); } else if (r < 0) erroVk(r, __LINE__, "vkQueuePresentKHR"); }
 }
 void Renderer::shutdown() {
     vkDeviceWaitIdle(dev);
