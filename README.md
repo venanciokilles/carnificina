@@ -21,9 +21,9 @@ Uma escopeta de dois canos serrados, um subsolo abandonado e gente que reage com
 
 <div align="center">
 
-<a href="docs/trailer.mp4"><img src="docs/imagens/trailer.webp" alt="Prévia do trailer: a escopeta, o mascarado e o título do jogo" width="100%"></a>
+<a href="../../releases/download/trailer/Carnificina-Trailer.mp4"><img src="docs/imagens/trailer.webp" alt="Prévia do trailer: a escopeta, o mascarado e o título do jogo" width="100%"></a>
 
-**[▶ Assistir ao trailer](docs/trailer.mp4)** (55 s, com som, **contém gore**) · [baixar em 1080p a 60 quadros](../../releases/download/trailer/Carnificina-Trailer.mp4) (84 MB)
+**[▶ Baixar o trailer](../../releases/download/trailer/Carnificina-Trailer.mp4)** (55 s, 1080p a 60 quadros, 84 MB, com som, **contém gore**)
 
 </div>
 
