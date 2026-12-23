@@ -48,6 +48,7 @@ vec3 bodyShape(vec3 p,float s,int vr){vec3 o=p;float ax=abs(p.x);
    float mb=exp(-g2((p.y-1.6210)/.018))*smoothstep(.040,.056,p.z)*smoothstep(.055,.030,ax);o.x+=p.x*(tr.x-1)*mb;o.y+=tr.y*mb;}
   float fr=smoothstep(.0,.05,p.z),mid=exp(-g2((p.y-1.668)/.030)),jaw=smoothstep(1.665,1.60,p.y),up=smoothstep(1.70,1.75,p.y);
   float wd=1+.030*idr(s,1)+(.055*idr(s,2))*jaw+.030*idr(s,3)*up+.030*idr(s,4)*mid;o.x=p.x*mix(1,wd,hd);
+  if(vr==2)o.x-=hd*sign(p.x)*.0125*exp(-g2((p.y-1.612)/.030))*smoothstep(.030,.062,ax)*smoothstep(-.075,-.02,p.z); // bochecha menos cheia
   float ln=.0050*idr(s,5);o.y+=hd*(ln*clamp((p.y-1.675)/.09,-1.,1.));                              // rosto longo ou curto
   o.y-=hd*.0050*max(0.,idr(s,6))*smoothstep(1.625,1.585,p.y)*fr;o.z+=hd*.0055*idr(s,7)*smoothstep(1.625,1.592,p.y)*fr; // queixo
   float nz=exp(-g2(ax/.017))*smoothstep(1.642,1.655,p.y)*smoothstep(1.705,1.680,p.y)*smoothstep(.078,.092,p.z);

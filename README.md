@@ -22,7 +22,7 @@ Uma escopeta de dois canos serrados, um subsolo abandonado e gente que reage com
 <table>
 <tr>
 <td width="50%"><img src="docs/imagens/recarga.jpg" alt="Cartuchos usados saltando da escopeta aberta"></td>
-<td width="50%"><img src="docs/imagens/inimigos.jpg" alt="Três inimigos avançando entre os pilares"></td>
+<td width="50%"><img src="docs/imagens/inimigos.jpg" alt="Dois inimigos avançando ao lado da mesa"></td>
 </tr>
 <tr>
 <td><b>Recarga feita à mão.</b> Abrir, ejetar, pegar dois cartuchos, alinhar, empurrar e fechar.</td>
@@ -43,8 +43,10 @@ Uma escopeta de dois canos serrados, um subsolo abandonado e gente que reage com
 <summary><b>⚠️ Mostrar imagens com gore</b></summary>
 <br>
 
-![Combate com sangue no chão e na mesa](docs/imagens/gore1.jpg)
-![Corpos no chão depois do combate](docs/imagens/gore2.jpg)
+![Tiro na cabeça, com pedaços no ar](docs/imagens/gore1.jpg)
+![Corpo cortado ao meio, com a poça no chão](docs/imagens/gore2.jpg)
+![Ferida aberta no peito, em cima da mesa](docs/imagens/gore3.jpg)
+![Combate depois de três mortes](docs/imagens/gore4.jpg)
 
 </details>
 
