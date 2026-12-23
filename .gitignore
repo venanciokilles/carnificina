@@ -1,0 +1,8 @@
+build/
+/carnificina
+capturas/
+*.zip
+*.ppm
+*.f32
+*.blend1
+__pycache__/

@@ -1,0 +1,30 @@
+﻿CARNIFICINA
+
+COMO ABRIR
+1. Extraia o .zip inteiro (botão direito > Extrair tudo). Não abra o jogo de dentro do .zip.
+2. Dê dois cliques em Carnificina.exe. Ele abre em tela cheia depois de alguns segundos.
+Deixe Carnificina.exe, SDL3.dll e as pastas "rostos" e "sons" sempre juntos.
+
+Se o Windows mostrar "O Windows protegeu o computador", é porque o programa não tem assinatura digital paga.
+Clique em "Mais informações" e depois em "Executar assim mesmo".
+
+PRECISA DE
+- Windows 10 (versão 1903 ou mais nova) ou Windows 11, 64 bits
+- Placa de vídeo com Vulkan 1.3 e driver atualizado (o ideal são 6 GB de memória de vídeo ou mais)
+- Processador com AVX2 (quase todos desde 2013-2015)
+
+CONTROLES
+WASD mover | Shift correr | Espaço pular
+Mouse esquerdo: um cano | Mouse direito: os dois canos
+R recarregar | F lanterna | T câmera lenta
+F3 desempenho | F4 nitidez extra (pesa na placa de vídeo) | F11 tela cheia | F12 captura
+Esc pausa; na pausa, Q sai
+
+SE NÃO ABRIR
+- "vulkan-1.dll não encontrado" ou "Nenhuma GPU com Vulkan 1.3": atualize o driver da placa de vídeo (NVIDIA, AMD ou Intel).
+- Lento: num atalho para o jogo, acrescente --sem-rt no fim do campo "Destino" (desliga o ray tracing).
+- Para abrir em janela, acrescente --janela do mesmo jeito.
+
+Este jogo tem violência extrema e sangue.
+
+SDL3 (libsdl.org) é distribuída sob a licença zlib. Rostos feitos a partir do pacote Human Base Meshes do Blender (CC0).
