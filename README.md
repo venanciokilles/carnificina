@@ -52,8 +52,8 @@ Uma escopeta de dois canos serrados, um subsolo abandonado e gente que reage com
 
 ### Windows
 
-1. Baixe o **[Carnificina-Windows.zip](../../releases/latest/download/Carnificina-Windows.zip)** (113 MB)
-2. Extraia tudo e abra o `Carnificina.exe`
+1. Clique em **Code > Download ZIP** no topo desta página, ou [baixe direto por aqui](../../archive/refs/heads/main.zip)
+2. Extraia tudo e abra o `Carnificina.exe`. Deixe-o junto das pastas `sons` e `rostos`
 
 O programa não tem assinatura digital, então o Windows pode mostrar um aviso na primeira vez. A versão de Windows foi testada no Wine, ainda não num PC com Windows. Se algo falhar, abra uma *issue*.
 
@@ -117,4 +117,4 @@ O cenário, a arma e as texturas são gerados por código quando o jogo abre. Os
 - Código criado em conversa com o [Claude Code](https://claude.com/claude-code), como teste do que o modelo consegue fazer
 - Cabeças baseadas no pacote [Human Base Meshes](https://www.blender.org/download/demo-files/) do Blender (CC0)
 - Vozes e efeitos sonoros gerados com o [ElevenLabs](https://elevenlabs.io). Os personagens são fictícios
-- [SDL3](https://libsdl.org) (licença zlib), distribuída em `windows/SDL3.dll`
+- [SDL3](https://libsdl.org) (licença zlib), distribuída em `SDL3.dll`
